@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Custom
+AGENTS.md
+*.png
+.agents/
