@@ -2,6 +2,8 @@
 
 Use local models with ComfyUI’s built-in loaders. The checkpoint loader and LoRA stacker can also sync with the desktop CivitAI Download Manager.
 
+![Swapping to WAI-illustrious-SDXL v17.0 in Manager updates ComfyUI’s Load Checkpoint node. Both apps show the same three LoRAs in order and a Dynamic Poses strength of 1.23. Positive prompt edits sync with Manager’s trigger-word controls.](docs/images/manager-comfyui-workflow.png)
+
 ## Installation
 
 1. Place this repository in `ComfyUI/custom_nodes/CivitAI-Manager-ComfyUI-Node`. In ComfyUI Portable, `custom_nodes` is inside the inner `ComfyUI` folder.
@@ -53,6 +55,8 @@ The workflow stores relative filenames, strengths, order, and bypass states. The
 The open workflow supplies the initial selection. If unsent changes conflict, **Use workflow** loads the workflow selection and **Send local** applies the pending Manager selection. For missing or ambiguous files, check ComfyUI's model paths and subfolders. Bypass unavailable LoRAs in Manager or remove them in ComfyUI.
 
 ### Edit trigger words
+
+![Manager highlights trigger words already in the selected prompt in purple. In the example, clicking the gray camera on belt button adds the phrase to the positive prompt and turns the button purple.](docs/images/manager-trigger-words.png)
 
 1. Connect the stacker's `CLIP` output to **CLIP Text Encode** and route its conditioning to **KSampler → positive**.
 2. In Manager's **Connection** view, click a library card to open **Model Preview**. The square still adds or removes the model. The arrow hides or restores the preview.

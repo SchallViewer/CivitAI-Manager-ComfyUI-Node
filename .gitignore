@@ -226,4 +226,6 @@ __marimo__/
 # Custom
 AGENTS.md
 *.png
+!/docs/images/manager-comfyui-workflow.png
+!/docs/images/manager-trigger-words.png
 .agents/
