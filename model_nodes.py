@@ -1,5 +1,7 @@
+import json
 import os
 import re
+import sys
 
 import folder_paths
 from nodes import (
@@ -20,6 +22,67 @@ class CivitAIManagerCheckpointLoader(CheckpointLoaderSimple):
 
 class CivitAIManagerLoraLoader(LoraLoader):
     CATEGORY = CATEGORY
+
+
+class CivitAIManagerLoraStacker:
+    CATEGORY = CATEGORY
+    DESCRIPTION = "Applies enabled LoRAs from top to bottom, with separate model and CLIP strengths."
+    RETURN_TYPES = ("MODEL", "CLIP")
+    FUNCTION = "apply_stack"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "model": ("MODEL",),
+            "clip": ("CLIP",),
+            "stack": ("CIVITAI_LORA_STACK", {"default": "[]"}),
+        }}
+
+    @staticmethod
+    def _active_rows(stack):
+        try:
+            rows = json.loads(stack)
+        except (ValueError, TypeError) as exc:
+            raise ValueError("Invalid LoRA stack JSON.") from exc
+        if not isinstance(rows, list):
+            raise ValueError("Expected a list of LoRAs.")
+
+        active = []
+        for index, row in enumerate(rows, 1):
+            if not isinstance(row, dict) or not isinstance(row.get("enabled"), bool):
+                raise ValueError(f"Invalid LoRA row {index}.")
+            if not row["enabled"]:
+                continue
+            name = row.get("name")
+            if not isinstance(name, str) or not name:
+                raise ValueError(f"Missing LoRA name in row {index}.")
+            for key in ("model", "clip"):
+                value = row.get(key)
+                if type(value) not in (int, float) or not -sys.float_info.max <= value <= sys.float_info.max:
+                    raise ValueError(f"LoRA row {index}: {key} strength must be a finite number.")
+            if row["model"] or row["clip"]:
+                active.append((index, name, row["model"], row["clip"]))
+
+        if active:
+            available = set(folder_paths.get_filename_list("loras"))
+            for index, name, _, _ in active:
+                if name not in available:
+                    raise ValueError(f"LoRA row {index}: {name!r} not found in ComfyUI.")
+        return active
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, stack):
+        try:
+            cls._active_rows(stack)
+        except ValueError as exc:
+            return str(exc)
+        return True
+
+    def apply_stack(self, model, clip, stack):
+        loader = LoraLoader()
+        for _, name, model_strength, clip_strength in self._active_rows(stack):
+            model, clip = loader.load_lora(model, clip, name, model_strength, clip_strength)
+        return model, clip
 
 
 class CivitAIManagerVAELoader(VAELoader):

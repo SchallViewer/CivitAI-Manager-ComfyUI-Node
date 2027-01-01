@@ -1,0 +1,11 @@
+[project]
+name = "civitai-manager-comfyui-node"
+version = "0.1.0"
+
+[tool.comfy]
+# Keep the extension URL stable when the project directory contains spaces.
+web = "web"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--confcutdir=tests"
