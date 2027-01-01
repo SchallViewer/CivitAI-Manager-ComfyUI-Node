@@ -1,6 +1,6 @@
 # CivitAI Manager for ComfyUI
 
-Use local models with ComfyUI’s built-in loaders. The checkpoint loader and LoRA stacker can also sync with the desktop CivitAI Download Manager.
+Use local models with ComfyUI’s built-in loaders. This extension works with the desktop [CivitAI Download Manager](https://github.com/SchallViewer/CivitAI-Download-Manager). Use its **Connection** view to sync checkpoints, LoRA stacks, and supported prompt fields with your open workflow.
 
 ![Swapping to WAI-illustrious-SDXL v17.0 in Manager updates ComfyUI’s Load Checkpoint node. Both apps show the same three LoRAs in order and a Dynamic Poses strength of 1.23. Positive prompt edits sync with Manager’s trigger-word controls.](docs/images/manager-comfyui-workflow.png)
 
